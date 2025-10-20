@@ -1,0 +1,71 @@
+<?php
+// Récupérer l'id du ministère depuis l'URL
+$id = isset($_GET['id']) ? $_GET['id'] : null;
+
+if ($id === null) {
+    echo "Aucun ministère sélectionné.";
+    exit;
+}
+
+// Connexion à la base (mysqli procédural)
+$host = "localhost";
+$user = "root";
+$password = ""; // ton mot de passe
+$database = "loi_finance";
+
+$conn = mysqli_connect($host, $user, $password, $database);
+
+if (!$conn) {
+    die("Connexion échouée : " . mysqli_connect_error());
+}
+
+// Récupérer les infos du ministère
+$id_safe = mysqli_real_escape_string($conn, $id);
+$sqlMin = "SELECT * FROM ministere WHERE Id_ministere = $id_safe";
+$resultMin = mysqli_query($conn, $sqlMin);
+
+if (mysqli_num_rows($resultMin) == 0) {
+    echo "Ministère introuvable.";
+    exit;
+}
+
+$ministere = mysqli_fetch_assoc($resultMin);
+
+// Afficher le nom et le budget
+echo "<h1>" . htmlspecialchars($ministere['nom_ministere']) . "</h1>";
+echo "<p>Budget 2025 : " . number_format($ministere['budget_2025'], 2, ',', ' ') . " milliards Ar</p>";
+
+// Récupérer toutes les dépenses du ministère
+$sqlDep = "
+    SELECT d.anne, d.type_depense, d.montant_depense, d.source_financement, l.anne AS loi_annee
+    FROM depense d
+    JOIN loi_de_finance l ON d.id_loi = l.id_loi
+    WHERE d.id_ministere = $id_safe
+    ORDER BY d.anne
+";
+
+$resultDep = mysqli_query($conn, $sqlDep);
+
+if (mysqli_num_rows($resultDep) > 0) {
+    echo "<h2>Dépenses du ministère :</h2>";
+    echo "<table border='1' cellpadding='5' cellspacing='0'>";
+    echo "<tr><th>Année</th><th>Type de dépense</th><th>Montant</th><th>Source de financement</th><th>Loi de finance</th></tr>";
+
+    while ($depense = mysqli_fetch_assoc($resultDep)) {
+        echo "<tr>";
+        echo "<td>" . htmlspecialchars($depense['anne']) . "</td>";
+        echo "<td>" . htmlspecialchars($depense['type_depense']) . "</td>";
+        echo "<td>" . number_format($depense['montant_depense'], 2, ',', ' ') . "</td>";
+        echo "<td>" . htmlspecialchars($depense['source_financement']) . "</td>";
+        echo "<td>" . htmlspecialchars($depense['loi_annee']) . "</td>";
+        echo "</tr>";
+    }
+
+    echo "</table>";
+} else {
+    echo "<p>Aucune dépense trouvée pour ce ministère.</p>";
+}
+
+// Fermer la connexion
+mysqli_close($conn);
+?>

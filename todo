@@ -1,0 +1,28 @@
+// base de donne//
+    table
+        ministere
+            nom
+            id_ministere
+        macroeconomique
+            2024
+            2025
+            2026
+        loi_de finance
+            id_loi
+            anne
+            solde_global
+        recette
+            id_recette
+            anne
+            type_recette
+            montant_recette
+        depense
+            id_depense
+            anne
+            ministere
+            type_depense
+            montant_recette
+            source_financement
+        Investicement_publique9999
+        taux de croisance
+ 
